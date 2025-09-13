@@ -2,66 +2,96 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 
--- LocalScript trong StarterGui
+--// Intro Script
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Tạo ScreenGui
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "IntroGui"
-screenGui.ResetOnSpawn = false
-screenGui.Parent = playerGui
+-- Tạo ScreenGui Intro
+local introGui = Instance.new("ScreenGui")
+introGui.Name = "IntroGui"
+introGui.ResetOnSpawn = false
+introGui.IgnoreGuiInset = true
+introGui.Parent = playerGui
 
--- Overlay mờ
+-- Nền mờ
 local overlay = Instance.new("Frame")
 overlay.Size = UDim2.new(1,0,1,0)
 overlay.BackgroundColor3 = Color3.fromRGB(0,0,0)
 overlay.BackgroundTransparency = 0.4
-overlay.Parent = screenGui
+overlay.Parent = introGui
 
--- Tạo TextLabel
+-- Khung viền
+local border = Instance.new("Frame")
+border.AnchorPoint = Vector2.new(0.5,0.5)
+border.Position = UDim2.new(0.5,0,0.5,0)
+border.Size = UDim2.new(0.5,0,0.15,0)
+border.BackgroundTransparency = 1
+border.BorderSizePixel = 4
+border.BorderColor3 = Color3.fromRGB(0,255,255)
+border.Parent = introGui
+
+-- Label text
 local label = Instance.new("TextLabel")
-label.Size = UDim2.new(0.6,0,0.15,0)
-label.Position = UDim2.new(0.2,0,0.42,0)
+label.Size = UDim2.new(1,0,1,0)
 label.BackgroundTransparency = 1
-label.Text = "ntp x hub"
+label.Text = ""
+label.TextColor3 = Color3.fromRGB(255,255,255)
 label.Font = Enum.Font.GothamBold
 label.TextScaled = true
-label.TextColor3 = Color3.fromRGB(255,255,255)
-label.TextTransparency = 1 -- bắt đầu ẩn
-label.Parent = screenGui
+label.TextStrokeTransparency = 0.3
+label.Parent = border
 
--- UIStroke (viền chữ)
-local stroke = Instance.new("UIStroke")
-stroke.Thickness = 2
-stroke.Transparency = 0.5
-stroke.Parent = label
-
--- Tween hiện chữ (fade in)
-local fadeIn = TweenService:Create(label, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-	TextTransparency = 0
-})
-fadeIn:Play()
-fadeIn.Completed:Wait()
+-- Hiệu ứng từng chữ
+local textToShow = "ntpxhubV2"
+for i = 1, #textToShow do
+	label.Text = string.sub(textToShow, 1, i)
+	TweenService:Create(label, TweenInfo.new(0.15), {TextTransparency=0}):Play()
+	task.wait(0.15)
+end
 
 -- Giữ 5s
 task.wait(5)
 
--- Tween ẩn chữ + overlay
-local fadeOutText = TweenService:Create(label, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-	TextTransparency = 1
-})
-local fadeOutOverlay = TweenService:Create(overlay, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-	BackgroundTransparency = 1
-})
+-- Fade out
+local fadeOutOverlay = TweenService:Create(overlay, TweenInfo.new(1), {BackgroundTransparency=1})
+local fadeOutBorder = TweenService:Create(border, TweenInfo.new(1), {BackgroundTransparency=1})
+local fadeOutText = TweenService:Create(label, TweenInfo.new(1), {TextTransparency=1})
 
-fadeOutText:Play()
 fadeOutOverlay:Play()
-fadeOutText.Completed:Wait()
+fadeOutBorder:Play()
+fadeOutText:Play()
 
--- Xoá intro
+fadeOutText.Completed:Wait()
+introGui:Destroy()
+
+------------------------------------------------
+--// Menu Chính
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = playerGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local MenuFrame = Instance.new("Frame")
+MenuFrame.Parent = ScreenGui
+MenuFrame.AnchorPoint = Vector2.new(0.5,0.5)
+MenuFrame.Position = UDim2.new(0.5,0,0.5,0)
+MenuFrame.Size = UDim2.new(0.4,0,0.4,0)
+MenuFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+MenuFrame.BorderSizePixel = 0
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0,12)
+UICorner.Parent = MenuFrame
+
+local title = Instance.new("TextLabel")
+title.Parent = MenuFrame
+title.Size = UDim2.new(1,0,0.2,0)
+title.BackgroundTransparency = 1
+title.Text = "NTPXHub V2 Menu"
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(0,255,255)
 screenGui:Destroy()
 
 -- Firework function
@@ -429,4 +459,5 @@ Tabs.Main1:AddButton({
     Callback=function()
         loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-BlueX/BlueX-Hub/refs/heads/main/Main.lua"))()
     end
+
 })
